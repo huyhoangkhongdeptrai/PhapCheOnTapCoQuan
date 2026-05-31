@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Pháp chế Dược — Thẩm quyền cơ quan</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a5e;
+    --green-light: #e8f5f0;
+    --green-dark: #0f5040;
+    --red: #b03030;
+    --red-light: #fdeaea;
+    --amber: #b06010;
+    --amber-light: #fdf3e3;
+    --purple: #4a3ab0;
+    --purple-light: #eeedf8;
+    --ink: #1a1a2e;
+    --ink-2: #3a3a5a;
+    --ink-3: #7070a0;
+    --surface: #f8f8fc;
+    --white: #ffffff;
+    --border: #e0e0ef;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.025) 40px,
+      rgba(255,255,255,0.025) 41px
+    );
+  }
+  .header-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    color: rgba(255,255,255,0.7);
+    position: relative;
+  }
+  .header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    position: relative;
+    margin-bottom: .5rem;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    position: relative;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .stat {
+    flex: 1;
+    text-align: center;
+    padding: .75rem .5rem;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .val {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+  }
+  .stat .lbl {
+    font-size: 10px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .stat.s-correct .val { color: var(--green); }
+  .stat.s-wrong .val { color: var(--red); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: white;
+    padding: .75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-3);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: .03em;
+  }
+  .badge-num { background: var(--green-light); color: var(--green-dark); }
+  .badge-bai { background: var(--purple-light); color: var(--purple); }
+  .badge-cq  { background: var(--amber-light);  color: var(--amber);  }
+
+  .q-text {
+    font-family: 'Merriweather', serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: .75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink-2);
+    background: white;
+    text-align: left;
+    line-height: 1.5;
+    transition: border-color .15s, background .15s;
+    width: 100%;
+  }
+  .opt:hover:not(.disabled) {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .opt.disabled { cursor: default; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .opt.wrong   { background: var(--red-light);   border-color: var(--red);   color: var(--red); }
+  .opt.missed  { background: var(--amber-light);  border-color: var(--amber); color: var(--amber); }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 22px;
+    padding-top: 1px;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .feedback {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .feedback.correct { background: var(--green-light); color: var(--green-dark); border: 1px solid #8ecfbd; }
+  .feedback.wrong   { background: var(--red-light);   color: var(--red);        border: 1px solid #e8b0b0; }
+
+  .nav {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+  .btn-next {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: .65rem 1.5rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn-next:hover { background: var(--green-dark); }
+  .btn-next:active { transform: scale(.97); }
+
+  /* RESULT */
+  .result-screen {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+  .result-pct {
+    font-family: 'Merriweather', serif;
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+  }
+  .result-msg {
+    font-size: 16px;
+    color: var(--ink-2);
+    margin: 1rem 0 1.75rem;
+  }
+  .result-chips {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .chip {
+    padding: .6rem 1.4rem;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chip.c { background: var(--green-light); color: var(--green-dark); }
+  .chip.w { background: var(--red-light); color: var(--red); }
+  .btn-restart {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: .8rem 2rem;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-restart:hover { background: var(--green-dark); }
+
+  @media (max-width: 480px) {
+    .header { padding: 2rem 1rem 1.5rem; }
+    .q-card { padding: 1.1rem; }
+    .result-pct { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Pháp chế Dược — ĐH NTTu</div>
+  <h1>Ôn tập Thẩm quyền Cơ quan Quản lý Dược</h1>
+  <p>38 câu hỏi · Sở Y tế · Bộ Y tế · UBND · BQP/BCA · Cơ sở đào tạo</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="val" id="s-cur">1</span><span class="lbl">Câu hiện tại</span></div>
+  <div class="stat"><span class="val" id="s-total">38</span><span class="lbl">Tổng câu</span></div>
+  <div class="stat s-correct"><span class="val" id="s-correct">0</span><span class="lbl">Đúng</span></div>
+  <div class="stat s-wrong"><span class="val" id="s-wrong">0</span><span class="lbl">Sai</span></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  <span class="progress-label" id="prog-label">0 / 38</span>
+</div>
+
+<div class="main">
+  <div id="quiz-area"></div>
+  <div id="result-area" style="display:none"></div>
+</div>
+
+<script>
+const Q = [
+  { cq:"Sở Y tế", bai:"Bài 3",
+    q:"Cơ quan nào có thẩm quyền cấp, cấp lại, điều chỉnh và thu hồi Chứng chỉ hành nghề (CCHN) dược?",
+    opts:["Bộ Y tế (Cục Quản lý Dược)","Sở Y tế","UBND cấp tỉnh","Hội Dược học Việt Nam"], ans:1,
+    explain:"Sở Y tế là cơ quan có thẩm quyền cấp, cấp lại, điều chỉnh và thu hồi CCHN dược tại địa phương."
+  },
+  { cq:"Sở Y tế", bai:"Bài 3",
+    q:"Cơ quan nào cấp Giấy chứng nhận đủ điều kiện kinh doanh dược (GCN ĐKKDD) cho nhà thuốc, quầy thuốc và cơ sở bán buôn?",
+    opts:["Cục Quản lý Dược","UBND cấp xã/phường","Sở Y tế","Cơ quan đăng ký kinh doanh cấp tỉnh"], ans:2,
+    explain:"Sở Y tế cấp GCN ĐKKDD cho nhà thuốc, quầy thuốc và cơ sở bán buôn tại địa phương."
+  },
+  { cq:"Sở Y tế", bai:"Bài 3",
+    q:"Giấy chứng nhận GDP và GPP do cơ quan nào cấp và có hiệu lực bao lâu?",
+    opts:["Bộ Y tế — hiệu lực 5 năm","Sở Y tế — hiệu lực 3 năm","Cục Quản lý Dược — hiệu lực 3 năm","UBND tỉnh — hiệu lực 2 năm"], ans:1,
+    explain:"Sở Y tế cấp GCN GDP (thực hành tốt phân phối) và GPP (thực hành tốt nhà thuốc) với hiệu lực 3 năm."
+  },
+  { cq:"Sở Y tế", bai:"Bài 4",
+    q:"Ai có thẩm quyền cho phép cơ sở bán lẻ bán thuốc thuộc Danh mục thuốc hạn chế bán lẻ? Thời hạn tối đa là bao nhiêu ngày?",
+    opts:["Cục Quản lý Dược — 15 ngày","UBND tỉnh — 10 ngày","Sở Y tế — 7 ngày","Bộ Y tế — 30 ngày"], ans:2,
+    explain:"Sở Y tế cho phép cơ sở bán lẻ thuốc bán thuốc thuộc Danh mục thuốc hạn chế bán lẻ, thời hạn tối đa 7 ngày."
+  },
+  { cq:"Sở Y tế", bai:"Bài 3",
+    q:"Sở Y tế có trách nhiệm kiểm tra, giám sát và công bố danh sách loại cơ sở nào trên website?",
+    opts:["Cơ sở sản xuất thuốc","Cơ sở xuất nhập khẩu thuốc","Cơ sở đào tạo cập nhật kiến thức chuyên môn","Cơ sở kiểm nghiệm thuốc"], ans:2,
+    explain:"Sở Y tế kiểm tra, giám sát cơ sở đào tạo cập nhật kiến thức chuyên môn và công bố danh sách trên website."
+  },
+  { cq:"Sở Y tế", bai:"Bài 8",
+    q:"Cơ quan nào cho phép quầy thuốc vùng dân tộc thiểu số bán thêm thuốc kê đơn không thuộc danh mục thiết yếu?",
+    opts:["Bộ Y tế","Sở Y tế","UBND cấp tỉnh — cơ quan chuyên môn y tế","UBND cấp xã/phường"], ans:2,
+    explain:"UBND cấp tỉnh — cơ quan chuyên môn y tế — cho phép quầy thuốc vùng dân tộc thiểu số bán thêm thuốc kê đơn không thuộc danh mục thiết yếu."
+  },
+  { cq:"Sở Y tế", bai:"Bài 3",
+    q:"Sở Y tế có trách nhiệm đăng tải thông tin nào lên Cổng thông tin điện tử?",
+    opts:["Danh mục thuốc không kê đơn","GCN ĐKKDD và thu hồi CCHN/GCN","Kết quả đấu thầu mua thuốc","Danh mục thuốc cấm sử dụng"], ans:1,
+    explain:"Sở Y tế đăng tải thông tin GCN ĐKKDD và việc thu hồi CCHN/GCN trên Cổng thông tin điện tử."
+  },
+  { cq:"UBND xã/phường", bai:"Bài 3",
+    q:"UBND cấp xã/phường có thẩm quyền gì liên quan đến nhà thuốc tư nhân?",
+    opts:["Cấp GCN GPP cho nhà thuốc","Cấp CCHN dược sĩ","Đăng ký thành lập hộ kinh doanh nhà thuốc, quầy thuốc","Phê duyệt đấu thầu thuốc địa phương"], ans:2,
+    explain:"UBND cấp xã/phường đăng ký thành lập hộ kinh doanh nhà thuốc, quầy thuốc tư nhân."
+  },
+  { cq:"UBND xã/phường", bai:"Bài 3",
+    q:"UBND cấp xã/phường cấp đăng ký hộ kinh doanh nhà thuốc trong thời hạn bao lâu?",
+    opts:["5 ngày làm việc","7 ngày làm việc","3 ngày làm việc","10 ngày làm việc"], ans:2,
+    explain:"UBND cấp xã/phường cấp đăng ký thành lập hộ kinh doanh nhà thuốc, quầy thuốc trong 3 ngày làm việc."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 3",
+    q:"Cục Quản lý Dược cấp GCN ĐKKDD cho loại cơ sở nào?",
+    opts:["Nhà thuốc, quầy thuốc, bán buôn","Cơ sở sản xuất, xuất nhập khẩu, kiểm nghiệm, thử lâm sàng","Hộ kinh doanh nhà thuốc tư nhân","Quầy thuốc vùng dân tộc thiểu số"], ans:1,
+    explain:"Cục Quản lý Dược (Bộ Y tế) cấp GCN ĐKKDD cho các cơ sở lớn: sản xuất, xuất nhập khẩu, kiểm nghiệm và thử lâm sàng."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 3",
+    q:"GCN GMP, GSP, GLP do cơ quan nào cấp và hiệu lực bao lâu?",
+    opts:["Sở Y tế — 3 năm","Cục Quản lý Dược (Bộ Y tế) — 3 năm","UBND tỉnh — 5 năm","Hội Dược học — 2 năm"], ans:1,
+    explain:"Cục Quản lý Dược cấp GCN GMP (sản xuất tốt), GSP (bảo quản tốt), GLP (kiểm nghiệm tốt) với hiệu lực 3 năm."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 4",
+    q:"Cơ quan nào duyệt hồ sơ mua, nhượng nguyên liệu thuốc gây nghiện, hướng thần và tiền chất?",
+    opts:["Sở Y tế","UBND cấp tỉnh","Bộ Công an","Cục Quản lý Dược (Bộ Y tế)"], ans:3,
+    explain:"Cục Quản lý Dược (Bộ Y tế) duyệt hồ sơ mua, nhượng nguyên liệu thuốc gây nghiện, hướng thần, tiền chất cho các cơ sở kinh doanh dược."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 4",
+    q:"Ai có thẩm quyền công bố Danh mục thuốc cấm sử dụng trong một số ngành/lĩnh vực?",
+    opts:["Thủ tướng Chính phủ","Sở Y tế","Cục Quản lý Dược theo Quyết định Bộ trưởng BYT","UBND tỉnh"], ans:2,
+    explain:"Cục Quản lý Dược công bố Danh mục thuốc cấm sử dụng trong một số ngành/lĩnh vực theo Quyết định của Bộ trưởng Bộ Y tế."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 7",
+    q:"Cơ quan nào thẩm định và xác nhận nội dung quảng cáo thuốc? Thời hạn xử lý là bao nhiêu ngày?",
+    opts:["Sở Y tế — 30 ngày","Cục Quản lý Dược — 15 ngày","UBND tỉnh — 7 ngày","Bộ Thông tin & Truyền thông — 20 ngày"], ans:1,
+    explain:"Cục Quản lý Dược thẩm định và xác nhận nội dung quảng cáo thuốc trong 15 ngày; nếu không cấp phải trả lời bằng văn bản."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 7",
+    q:"Nếu Cục Quản lý Dược không cấp xác nhận quảng cáo thuốc, cơ quan này phải làm gì?",
+    opts:["Không cần thông báo","Trả lời bằng văn bản nêu lý do","Chuyển hồ sơ lên Bộ trưởng","Yêu cầu doanh nghiệp nộp lại sau 30 ngày"], ans:1,
+    explain:"Nếu không cấp xác nhận quảng cáo thuốc, Cục Quản lý Dược phải trả lời bằng văn bản nêu rõ lý do."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 6",
+    q:"Cục Quản lý Dược xây dựng và trình BYT ban hành Thông tư cập nhật Danh mục thuốc không kê đơn theo định kỳ nào?",
+    opts:["Mỗi năm","Mỗi 2 năm","Mỗi 3 năm","Mỗi 5 năm"], ans:1,
+    explain:"Mỗi 2 năm, Cục Quản lý Dược xây dựng và trình Bộ Y tế ban hành Thông tư cập nhật Danh mục thuốc không kê đơn."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 4",
+    q:"Khi hủy thuốc kiểm soát đặc biệt, cơ sở phải thông báo cho Cục Quản lý Dược trong thời hạn bao lâu sau khi hủy?",
+    opts:["3 ngày","5 ngày","7 ngày","14 ngày"], ans:2,
+    explain:"Cơ sở phải thông báo cho Cục Quản lý Dược trong vòng 7 ngày sau khi hủy thuốc kiểm soát đặc biệt."
+  },
+  { cq:"Bộ Y tế / Cục QKLD", bai:"Bài 3",
+    q:"Cục Quản lý Dược có trách nhiệm kiểm tra, giám sát cơ sở đào tạo cập nhật kiến thức dược ở phạm vi nào?",
+    opts:["Chỉ tại Hà Nội và TP.HCM","Tại các tỉnh thành phố trực thuộc trung ương","Toàn bộ cơ sở đào tạo trên cả nước","Chỉ các trường Đại học Dược"], ans:2,
+    explain:"Cục Quản lý Dược kiểm tra, giám sát toàn bộ cơ sở đào tạo cập nhật kiến thức dược trên cả nước."
+  },
+  { cq:"Cơ quan ĐKKD cấp tỉnh", bai:"Bài 3",
+    q:"Cơ quan nào có thẩm quyền đăng ký thành lập doanh nghiệp dược (TNHH, cổ phần...)?",
+    opts:["Sở Y tế","Bộ Y tế","Cơ quan đăng ký kinh doanh cấp tỉnh","UBND cấp tỉnh"], ans:2,
+    explain:"Cơ quan đăng ký kinh doanh cấp tỉnh (Sở Kế hoạch & Đầu tư) đăng ký thành lập doanh nghiệp dược như TNHH, cổ phần..."
+  },
+  { cq:"Cơ quan ĐKKD cấp tỉnh", bai:"Bài 3",
+    q:"Thời hạn cấp đăng ký thành lập doanh nghiệp dược là bao nhiêu ngày? Và thời hạn sửa bổ sung là bao nhiêu ngày?",
+    opts:["5 ngày — sửa bổ sung 30 ngày","3 ngày — sửa bổ sung 60 ngày","7 ngày — sửa bổ sung 45 ngày","10 ngày — sửa bổ sung 90 ngày"], ans:1,
+    explain:"Cơ quan đăng ký kinh doanh cấp tỉnh cấp đăng ký thành lập doanh nghiệp dược trong 3 ngày; thời hạn sửa bổ sung là 60 ngày."
+  },
+  { cq:"UBND cấp tỉnh", bai:"Bài 4",
+    q:"UBND cấp tỉnh phê duyệt kết quả đấu thầu mua thuốc kiểm soát đặc biệt cho những cơ sở nào?",
+    opts:["Cơ sở sản xuất và xuất khẩu thuốc","Cơ sở khám chữa bệnh, cơ sở cai nghiện, cơ sở tiêm chủng trên địa bàn","Nhà thuốc và quầy thuốc tư nhân","Chỉ bệnh viện công lập tuyến tỉnh"], ans:1,
+    explain:"UBND cấp tỉnh phê duyệt kết quả đấu thầu mua thuốc kiểm soát đặc biệt của cơ sở khám chữa bệnh, cơ sở cai nghiện và cơ sở tiêm chủng trên địa bàn."
+  },
+  { cq:"UBND cấp tỉnh", bai:"Bài 4",
+    q:"Khi trên địa bàn không có cơ sở bán lẻ thuốc kiểm soát đặc biệt, UBND cấp tỉnh có quyền làm gì?",
+    opts:["Cho phép nhập khẩu trực tiếp","Chỉ định cơ sở khám bệnh nhượng lại thuốc kiểm soát đặc biệt cho bệnh nhân","Yêu cầu Bộ Y tế cấp phép khẩn cấp","Cho phép mua thuốc từ tỉnh khác"], ans:1,
+    explain:"Khi trên địa bàn không có cơ sở bán lẻ thuốc kiểm soát đặc biệt, UBND cấp tỉnh chỉ định cơ sở khám bệnh nhượng lại thuốc đó cho bệnh nhân."
+  },
+  { cq:"BQP / BCA", bai:"Bài 4",
+    q:"Cơ quan nào duyệt hồ sơ mua thuốc kiểm soát đặc biệt cho cơ sở thuộc Bộ Quốc phòng và Bộ Công an?",
+    opts:["Cục Quản lý Dược (BYT)","UBND cấp tỉnh","Bộ Quốc phòng / Bộ Công an (tương ứng)","Sở Y tế địa phương"], ans:2,
+    explain:"Bộ Quốc phòng duyệt hồ sơ mua thuốc kiểm soát đặc biệt cho cơ sở thuộc BQP; Bộ Công an duyệt cho cơ sở thuộc BCA."
+  },
+  { cq:"BQP / BCA", bai:"Bài 4",
+    q:"Khi cơ sở thuộc Bộ Quốc phòng hoặc Bộ Công an hủy thuốc kiểm soát đặc biệt, phải thông báo đến cơ quan nào?",
+    opts:["Cục Quản lý Dược (BYT)","Sở Y tế địa phương","Bộ Quốc phòng / Bộ Công an (tương ứng)","UBND cấp tỉnh"], ans:2,
+    explain:"Cơ sở thuộc BQP/BCA khi hủy thuốc kiểm soát đặc biệt phải thông báo đến Bộ Quốc phòng hoặc Bộ Công an tương ứng, không phải Cục Quản lý Dược."
+  },
+  { cq:"BQP / BCA", bai:"Bài 4",
+    q:"Điểm khác biệt về quản lý thuốc kiểm soát đặc biệt giữa cơ sở thuộc BQP/BCA với cơ sở thông thường là gì?",
+    opts:["Cơ sở BQP/BCA không cần xin phép mua thuốc","Cơ sở BQP/BCA do chính BQP/BCA duyệt hồ sơ mua và tiếp nhận thông báo hủy, thay vì Cục Quản lý Dược","Cơ sở BQP/BCA được miễn kiểm soát thuốc đặc biệt","Cơ sở BQP/BCA do Sở Y tế quản lý"], ans:1,
+    explain:"Điểm đặc thù: cơ sở thuộc BQP/BCA do chính BQP hoặc BCA duyệt hồ sơ mua và tiếp nhận thông báo hủy thuốc kiểm soát đặc biệt, không qua Cục Quản lý Dược như cơ sở thông thường."
+  },
+  { cq:"Cơ sở đào tạo", bai:"Bài 3",
+    q:"Để giữ hiệu lực CCHN dược, người hành nghề phải tham gia cập nhật kiến thức chuyên môn tối thiểu bao nhiêu giờ, định kỳ bao lâu?",
+    opts:["16 giờ mỗi năm","8 giờ mỗi 3 năm","4 giờ mỗi năm","16 giờ mỗi 3 năm"], ans:1,
+    explain:"Người hành nghề phải tham gia cập nhật kiến thức chuyên môn tối thiểu 8 giờ tại cơ sở đào tạo, định kỳ mỗi 3 năm để giữ hiệu lực CCHN."
+  },
+  { cq:"Cơ sở đào tạo", bai:"Bài 3",
+    q:"Sau khi tham gia cập nhật kiến thức chuyên môn, người hành nghề nhận được gì để giữ hiệu lực CCHN?",
+    opts:["Chứng chỉ hành nghề mới","Giấy xác nhận tham gia cập nhật kiến thức","Bằng tốt nghiệp bổ sung","Quyết định gia hạn từ Sở Y tế"], ans:1,
+    explain:"Cơ sở đào tạo cấp giấy xác nhận tham gia cập nhật kiến thức chuyên môn — đây là căn cứ để giữ hiệu lực CCHN dược."
+  },
+  { cq:"Cơ sở đào tạo", bai:"Bài 3",
+    q:"Cơ sở đào tạo cập nhật kiến thức dược bao gồm những đơn vị nào?",
+    opts:["Chỉ các trường Đại học Dược","Đại học, Hội Dược học và các cơ sở được công nhận","Chỉ Hội Dược học Việt Nam","Bệnh viện và cơ sở y tế"], ans:1,
+    explain:"Cơ sở đào tạo cập nhật kiến thức dược bao gồm các trường Đại học, Hội Dược học và các cơ sở đào tạo được công nhận."
+  },
+  { cq:"Tổng hợp", bai:"Bài 3",
+    q:"Theo mẹo nhớ, Bài 3 liên quan đến những cơ quan nào?",
+    opts:["BYT + UBND tỉnh + BQP/BCA","Sở Y tế + UBND xã + BYT (cơ sở lớn)","Cục Quản lý Dược + Hội Dược học","UBND tỉnh + Bộ Công an"], ans:1,
+    explain:"Bài 3 gồm: Sở Y tế (cấp CCHN, GCN nhà thuốc...), UBND xã/phường (hộ kinh doanh) và BYT/Cục QKLD (cơ sở lớn: sản xuất, xuất nhập khẩu...)."
+  },
+  { cq:"Tổng hợp", bai:"Bài 4",
+    q:"Bài 4 liên quan đến những cơ quan nào?",
+    opts:["Sở Y tế + UBND xã + BYT","BYT + UBND tỉnh + BQP/BCA","Cục QKLD + Hội Dược học + Bộ Công thương","Chỉ UBND tỉnh"], ans:1,
+    explain:"Bài 4 gồm: BYT (duyệt nguyên liệu gây nghiện, hủy thuốc KSĐB), UBND tỉnh (đấu thầu, nhượng thuốc) và BQP/BCA (cơ sở quân đội, công an)."
+  },
+  { cq:"Tổng hợp", bai:"Bài 5",
+    q:"Bài 5 (Thuốc không kê đơn) có đặc điểm gì đặc biệt?",
+    opts:["Liên quan trực tiếp đến Sở Y tế","Liên quan đến UBND tỉnh","Không trực tiếp làm việc với cơ quan nhà nước","Liên quan đến Bộ Công an"], ans:2,
+    explain:"Bài 5 (thuốc không kê đơn) đặc biệt ở chỗ không trực tiếp làm việc với cơ quan nhà nước trong hoạt động thông thường."
+  },
+  { cq:"Tổng hợp", bai:"Bài 6",
+    q:"Bài 6 liên quan đến quy trình nào và do cơ quan nào thực hiện?",
+    opts:["Cấp CCHN — Sở Y tế","Quảng cáo thuốc — BYT xác nhận","Cục Quản lý Dược xây dựng và BYT ban hành Danh mục thuốc không kê đơn","Đấu thầu thuốc — UBND tỉnh"], ans:2,
+    explain:"Bài 6: Cục Quản lý Dược xây dựng và trình BYT ban hành Thông tư cập nhật Danh mục thuốc không kê đơn (định kỳ mỗi 2 năm)."
+  },
+  { cq:"Tổng hợp", bai:"Bài 7",
+    q:"Bài 7 liên quan đến hoạt động nào và cơ quan nào phụ trách?",
+    opts:["Cấp GCN GMP — Cục Quản lý Dược","Quảng cáo thuốc — BYT xác nhận nội dung","Đào tạo dược — Hội Dược học","Đấu thầu thuốc — UBND tỉnh"], ans:1,
+    explain:"Bài 7: Hoạt động quảng cáo thuốc — Bộ Y tế (Cục Quản lý Dược) thẩm định và xác nhận nội dung quảng cáo thuốc trong 15 ngày."
+  },
+  { cq:"Tổng hợp", bai:"Bài 8",
+    q:"Bài 8 liên quan đến đối tượng nào và cơ quan nào quyết định?",
+    opts:["Thuốc gây nghiện — Cục Quản lý Dược","Quầy thuốc vùng dân tộc thiểu số — UBND tỉnh cho phép","Nhà thuốc GPP — Sở Y tế cấp phép","Thuốc kiểm soát đặc biệt — BQP/BCA"], ans:1,
+    explain:"Bài 8: UBND tỉnh cho phép quầy thuốc vùng dân tộc thiểu số bán thêm thuốc kê đơn không thuộc danh mục thiết yếu."
+  },
+  { cq:"Phân biệt", bai:"Bài 3",
+    q:"Điểm khác biệt giữa GCN do Sở Y tế cấp và GCN do Cục Quản lý Dược cấp là gì?",
+    opts:["Không có khác biệt, cả hai đều cấp cho mọi cơ sở","Sở Y tế cấp cho cơ sở nhỏ (nhà thuốc, quầy thuốc, bán buôn); Cục QKLD cấp cho cơ sở lớn (sản xuất, XNK, kiểm nghiệm)","Sở Y tế chỉ cấp CCHN; Cục QKLD chỉ cấp GCN kinh doanh","Cục QKLD cấp cho tư nhân; Sở Y tế cấp cho nhà nước"], ans:1,
+    explain:"Sở Y tế cấp GCN ĐKKDD cho cơ sở nhỏ/địa phương (nhà thuốc, quầy thuốc, bán buôn); Cục Quản lý Dược cấp cho cơ sở lớn/đặc thù (sản xuất, xuất nhập khẩu, kiểm nghiệm, thử lâm sàng)."
+  },
+  { cq:"Phân biệt", bai:"Bài 4",
+    q:"Đối với thuốc kiểm soát đặc biệt, ai duyệt hồ sơ mua cho cơ sở thông thường và ai duyệt cho cơ sở BQP/BCA?",
+    opts:["Sở Y tế cho cả hai","Cục QKLD cho cơ sở thông thường; BQP/BCA cho cơ sở của mình","UBND tỉnh cho cả hai","Bộ Y tế cho cả hai"], ans:1,
+    explain:"Cục Quản lý Dược (BYT) duyệt hồ sơ mua nguyên liệu thuốc kiểm soát đặc biệt cho cơ sở thông thường; BQP/BCA tự duyệt cho cơ sở trực thuộc mình."
+  }
+];
+
+const L = ['A','B','C','D'];
+let cur=0, correct=0, wrong=0, answered=false;
+document.getElementById('s-total').textContent = Q.length;
+
+function render(){
+  const q = Q[cur];
+  document.getElementById('s-cur').textContent = cur+1;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('prog').style.width = ((cur/Q.length)*100)+'%';
+  document.getElementById('prog-label').textContent = cur+' / '+Q.length;
+
+  let html = `<div class="q-card">
+    <div class="q-meta">
+      <span class="badge badge-num">Câu ${cur+1} / ${Q.length}</span>
+      <span class="badge badge-bai">${q.bai}</span>
+      <span class="badge badge-cq">${q.cq}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts" id="opts">`;
+  q.opts.forEach((o,i) => {
+    html += `<button class="opt" onclick="pick(${i})"><span class="opt-letter">${L[i]}.</span><span>${o}</span></button>`;
+  });
+  html += `</div>
+    <div id="feedback" style="display:none"></div>
+    <div class="nav">
+      <button class="btn-next" id="next-btn" style="display:none" onclick="next()">
+        ${cur===Q.length-1 ? 'Xem kết quả →' : 'Câu tiếp theo →'}
+      </button>
+    </div>
+  </div>`;
+  document.getElementById('quiz-area').innerHTML = html;
+}
+
+function pick(idx){
+  if(answered) return;
+  answered = true;
+  const q = Q[cur];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  const fb = document.getElementById('feedback');
+  if(idx === q.ans){
+    opts[idx].classList.add('correct');
+    correct++;
+    document.getElementById('s-correct').textContent = correct;
+    fb.className = 'feedback correct';
+    fb.innerHTML = `<strong>✓ Chính xác!</strong> ${q.explain}`;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('missed');
+    wrong++;
+    document.getElementById('s-wrong').textContent = wrong;
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<strong>✗ Chưa đúng.</strong> Đáp án đúng là <strong>${L[q.ans]}</strong>. ${q.explain}`;
+  }
+  fb.style.display = 'block';
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'inline-block';
+  nb.textContent = cur===Q.length-1 ? 'Xem kết quả →' : 'Câu tiếp theo →';
+}
+
+function next(){
+  cur++; answered=false;
+  if(cur >= Q.length){ showResult(); }
+  else { render(); }
+}
+
+function showResult(){
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('prog-label').textContent = Q.length+' / '+Q.length;
+  const pct = Math.round((correct/Q.length)*100);
+  let msg = pct>=85 ? '🎉 Xuất sắc! Bạn nắm rất vững kiến thức.' :
+            pct>=70 ? '👍 Khá tốt! Ôn lại các câu sai nhé.' :
+            pct>=50 ? '📖 Cần cố gắng thêm, ôn lại từng cơ quan nhé.' :
+                      '💪 Hãy đọc lại toàn bộ nội dung và thử lại!';
+  document.getElementById('result-area').style.display='block';
+  document.getElementById('result-area').innerHTML = `
+    <div class="result-screen">
+      <div class="result-pct">${pct}%</div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-chips">
+        <div class="chip c">✓ Đúng: ${correct} / ${Q.length}</div>
+        <div class="chip w">✗ Sai: ${wrong} / ${Q.length}</div>
+      </div>
+      <button class="btn-restart" onclick="restart()">Làm lại từ đầu</button>
+    </div>`;
+}
+
+function restart(){
+  cur=0; correct=0; wrong=0; answered=false;
+  document.getElementById('quiz-area').style.display='block';
+  document.getElementById('result-area').style.display='none';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
